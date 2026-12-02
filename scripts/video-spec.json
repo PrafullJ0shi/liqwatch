@@ -1,0 +1,50 @@
+{
+  "accent": "#1F4E79",
+  "display": "Gabarito",
+  "text": "Atkinson Hyperlegible",
+  "mono": "IBM Plex Mono",
+  "foot": "liqwatch  \u00b7  Solana perpetuals  \u00b7  Jupiter Perps API",
+  "slides": [
+    {
+      "title": "liqwatch",
+      "body": "A read-only web tool that shows how close a perpetuals position is to liquidation, and how likely a touch is over the next hour, day and week. Built for the Solana Perps and Prediction Markets hackathon.",
+      "seconds": 9
+    },
+    {
+      "title": "The problem",
+      "body": "A venue shows a liquidation price. It does not show how close the market is to it compared with how much the asset normally moves. 8% away is comfortable for a quiet market and risky for a volatile one.",
+      "seconds": 10
+    },
+    {
+      "title": "Load a Solana wallet",
+      "body": "Paste a public wallet address. liqwatch reads the open Jupiter Perps positions straight from the public API, with no key and no wallet connection. This live test wallet has none open.",
+      "image": "/workspace/earning/new-start/liqwatch/docs/assets/wallet-lookup.png",
+      "seconds": 10,
+      "max_h": 520
+    },
+    {
+      "title": "Positions, distance and risk",
+      "body": "Sample positions with live prices: liquidation price, distance, PnL, and the modelled chance of touching liquidation in 1 hour, 24 hours and 7 days.",
+      "image": "/workspace/earning/new-start/liqwatch/docs/assets/positions-crop.png",
+      "seconds": 14,
+      "max_h": 560
+    },
+    {
+      "title": "How the numbers are made",
+      "body": "Venue positions use the liquidation price Jupiter reports. Hand-entered ones use the isolated-margin formula. The touch chance uses the last 24 hours of realised volatility and the reflection principle.",
+      "seconds": 11
+    },
+    {
+      "title": "Tests",
+      "body": "Unit tests cover the formulas, the volatility estimator on synthetic data, a hand-computed touch probability and the mapping of a Jupiter position.",
+      "cmd": "npm test",
+      "output": "tests 11   pass 11   fail 0",
+      "seconds": 9
+    },
+    {
+      "title": "Honest limits",
+      "body": "Only Jupiter Perps positions load by address. The wallet import is tested against the documented response, not yet a live open position. The touch chance is a model, not a forecast. Built with AI-assisted coding.",
+      "seconds": 12
+    }
+  ]
+}
