@@ -1,0 +1,11 @@
+{
+  "name": "liqwatch",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Liquidation distance and risk for Jupiter Perps and Solana perpetuals positions. Read-only, runs in the browser.",
+  "license": "MIT",
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "test": "node --test tests/lib.test.js"
+  }
+}
