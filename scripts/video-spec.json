@@ -16,11 +16,18 @@
       "seconds": 10
     },
     {
+      "title": "New: who is close to liquidation",
+      "body": "The board reads this week's Jupiter Perps top-trader lists and every open position of those wallets. On 5 December: 220 wallets, 37 open positions, 12 within 5% of liquidation.",
+      "image": "/workspace/earning/new-start/liqwatch/docs/assets/board.png",
+      "seconds": 14,
+      "max_h": 560
+    },
+    {
       "title": "Load a Solana wallet",
-      "body": "Paste a public wallet address. liqwatch reads the open Jupiter Perps positions straight from the public API, with no key and no wallet connection. This live test wallet has none open.",
-      "image": "/workspace/earning/new-start/liqwatch/docs/assets/wallet-lookup.png",
+      "body": "Paste a public wallet address. liqwatch reads its open Jupiter Perps positions straight from the public API, with no key and no wallet connection. Here: a real open BTC long, 2.2% from the liquidation price Jupiter reports.",
+      "image": "/workspace/earning/new-start/liqwatch/docs/assets/wallet-positions.png",
       "seconds": 10,
-      "max_h": 520
+      "max_h": 420
     },
     {
       "title": "Positions, distance and risk",
@@ -38,7 +45,7 @@
       "title": "Tests",
       "body": "Unit tests cover the formulas, the volatility estimator on synthetic data, a hand-computed touch probability and the mapping of a Jupiter position.",
       "cmd": "npm test",
-      "output": "tests 11   pass 11   fail 0",
+      "output": "tests 15   pass 15   fail 0",
       "seconds": 9
     },
     {
