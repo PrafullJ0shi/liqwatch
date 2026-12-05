@@ -80,26 +80,73 @@
   // USD amounts in the API are strings with 6 decimals ("123450000" = 123.45).
   function usd6(v) { return v === undefined || v === null || v === "" ? NaN : Number(v) / 1e6; }
 
+  // Market symbol for each Jupiter Perps custody mint.
+  const MINTS = {
+    So11111111111111111111111111111111111111112: "SOL",
+    "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh": "BTC",
+    "7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs": "ETH",
+  };
+  const num = (v) => v === undefined || v === null || v === "" ? NaN : Number(v);
+
   // Turn one entry of GET https://perps-api.jup.ag/v1/positions?walletAddress=... into a
   // liqwatch position. The venue's own liquidation price is kept, and used instead of the
   // generic formula, because it includes borrow fees and the venue's own parameters.
+  // Two shapes are accepted:
+  //  - the live response (checked 5 Dec 2026): plain decimal strings in entryPrice, size,
+  //    collateral, liquidationPrice, and the market as marketMint;
+  //  - the older documented sample: 6-decimal integers in entryPriceUsd, sizeUsd,
+  //    collateralUsd, liquidationPriceUsd, and the market as asset.
   function fromJupiterPosition(j) {
-    const entry = usd6(j.entryPriceUsd), sizeUsd = usd6(j.sizeUsd);
+    if (!j || typeof j !== "object") return null;
+    const live = j.entryPrice !== undefined || j.marketMint !== undefined;
+    const entry = live ? num(j.entryPrice) : usd6(j.entryPriceUsd);
+    const sizeUsd = live ? num(j.size) : usd6(j.sizeUsd);
+    const collateral = live ? num(j.collateral) : usd6(j.collateralUsd);
+    const venueLiq = live ? num(j.liquidationPrice) : usd6(j.liquidationPriceUsd);
+    const mkt = live ? (MINTS[j.marketMint] || "") : String(j.asset || "").toUpperCase().replace(/^WBTC$/, "BTC");
     const side = String(j.side || "").toLowerCase();
-    if (!(entry > 0) || !(sizeUsd > 0) || (side !== "long" && side !== "short")) return null;
+    if (!(entry > 0) || !(sizeUsd > 0) || (side !== "long" && side !== "short") || !mkt) return null;
     return {
       id: "jup-" + j.positionPubkey,
       source: "jupiter",
-      mkt: String(j.asset || "").toUpperCase().replace(/^WBTC$/, "BTC"),
+      mkt,
       side,
       entry,
       qty: sizeUsd / entry,
-      collateral: usd6(j.collateralUsd),
+      sizeUsd,
+      collateral,
       mmr: NaN,
-      venueLiq: usd6(j.liquidationPriceUsd),
-      leverage: Number(j.leverage),
+      venueLiq,
+      leverage: num(j.leverage),
       alert: 10,
     };
+  }
+
+  // Rows for the "nearest to liquidation" board: every open position of a set of wallets,
+  // with its distance at the given prices, nearest first. walletPositions is
+  // [{ owner, dataList }], prices is { SOL: 55.2, ... }.
+  function boardRows(walletPositions, prices) {
+    const rows = [];
+    for (const w of walletPositions) {
+      for (const raw of w.dataList || []) {
+        const p = fromJupiterPosition(raw);
+        if (!p || !(prices[p.mkt] > 0) || !(p.venueLiq > 0)) continue;
+        rows.push({ owner: w.owner, pos: p, price: prices[p.mkt], distance: distanceOf(p, prices[p.mkt]) });
+      }
+    }
+    rows.sort((a, b) => a.distance - b.distance);
+    return rows;
+  }
+
+  // Unique wallet addresses from one or more top-traders responses (PnL and volume lists).
+  function topTraderOwners(responses, limit) {
+    const seen = new Set(), out = [];
+    for (const r of responses) for (const key of ["topTradersByPnl", "topTradersByVolume"]) {
+      for (const t of (r && r[key]) || []) {
+        if (t && isSolanaAddress(t.owner) && !seen.has(t.owner)) { seen.add(t.owner); out.push(t.owner); }
+      }
+    }
+    return limit ? out.slice(0, limit) : out;
   }
 
   // Liquidation price of a position: the venue's figure when we have one, else the formula.
@@ -117,7 +164,7 @@
     return typeof s === "string" && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(s);
   }
 
-  const api = { usd6, fromJupiterPosition, liqOf, distanceOf, isSolanaAddress, normCdf, liquidationPrice, pnl, distanceToLiq, dailyVol, touchProbability, leverageLadder };
+  const api = { usd6, MINTS, fromJupiterPosition, boardRows, topTraderOwners, liqOf, distanceOf, isSolanaAddress, normCdf, liquidationPrice, pnl, distanceToLiq, dailyVol, touchProbability, leverageLadder };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.LiqWatch = api;
 })(typeof window !== "undefined" ? window : globalThis);

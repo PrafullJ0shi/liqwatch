@@ -78,3 +78,34 @@ test("Solana address check", () => {
   assert.ok(!L.isSolanaAddress("0xabc"));
   assert.ok(!L.isSolanaAddress("9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWW0"));
 });
+
+const LIVE = require("./fixtures/jupiter-position-live-2026-12-05.json").position;
+
+test("live Jupiter Perps response (5 Dec 2026) is mapped from its plain decimal fields", () => {
+  const p = L.fromJupiterPosition(LIVE);
+  assert.strictEqual(p.mkt, "SOL"); assert.strictEqual(p.side, "short");
+  near(p.entry, 71.74); near(p.sizeUsd, 52697.15); near(p.collateral, 3975.2); near(p.venueLiq, 76.96);
+  near(p.qty, 52697.15 / 71.74, 1e-9);
+  near(L.distanceOf(p, 55.22), (76.96 - 55.22) / 55.22);
+});
+
+test("a live position on an unknown market is skipped", () => {
+  assert.strictEqual(L.fromJupiterPosition({ ...LIVE, marketMint: "unknown" }), null);
+  assert.strictEqual(L.fromJupiterPosition({ ...LIVE, entryPrice: "0" }), null);
+});
+
+test("board rows are sorted nearest to liquidation first and skip unpriced markets", () => {
+  const far = { ...LIVE, positionPubkey: "a", liquidationPrice: "80" };
+  const near1 = { ...LIVE, positionPubkey: "b", liquidationPrice: "57" };
+  const eth = { ...LIVE, positionPubkey: "c", marketMint: "7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs" };
+  const rows = L.boardRows([{ owner: "w1", dataList: [far, eth] }, { owner: "w2", dataList: [near1] }], { SOL: 55 });
+  assert.deepStrictEqual(rows.map((r) => r.pos.id), ["jup-b", "jup-a"]);
+  near(rows[0].distance, 2 / 55);
+});
+
+test("top-trader owners are de-duplicated across PnL and volume lists", () => {
+  const a = "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM", b = "DQ79VV7w8Q9FXDqmS9Q7ESMBzLRZGkYAoqK528gHPfSU";
+  const r = { topTradersByPnl: [{ owner: a }, { owner: "bad!" }], topTradersByVolume: [{ owner: a }, { owner: b }] };
+  assert.deepStrictEqual(L.topTraderOwners([r]), [a, b]);
+  assert.deepStrictEqual(L.topTraderOwners([r], 1), [a]);
+});
