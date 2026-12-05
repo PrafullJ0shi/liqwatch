@@ -9,7 +9,7 @@
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-1F4E79"></a>
   <img alt="Solana" src="https://img.shields.io/badge/Solana-read--only-1F4E79">
   <img alt="Data: Jupiter Perps API" src="https://img.shields.io/badge/data-Jupiter%20Perps%20API-1F4E79">
-  <img alt="npm test: 11 passed" src="https://img.shields.io/badge/npm%20test-11%20passed-1F4E79">
+  <img alt="npm test: 15 passed" src="https://img.shields.io/badge/npm%20test-15%20passed-1F4E79">
   <img alt="No backend, no keys" src="https://img.shields.io/badge/backend-none-1F4E79">
 </p>
 
@@ -20,7 +20,8 @@ and it loads the open [Jupiter Perps](https://jup.ag/perps) positions for that a
 position it shows the venue's liquidation price, the live distance to it, PnL, and the modelled
 chance that price touches liquidation within 1 hour, 24 hours and 7 days. It can also notify you
 in the browser when a position gets within a distance you choose. You can add positions from any
-other venue by hand. There is no backend, no key and no wallet connection.
+other venue by hand. A second view scans this week's Jupiter Perps top-trader wallets and lists
+their open positions nearest to liquidation. There is no backend, no key and no wallet connection.
 
 **Live demo:** [prafullj0shi.github.io/liqwatch](https://prafullj0shi.github.io/liqwatch/) ·
 [with sample positions](https://prafullj0shi.github.io/liqwatch/?demo)
@@ -29,6 +30,7 @@ other venue by hand. There is no backend, no key and no wallet connection.
 
 ## What it does
 
+- Scans this week's Jupiter Perps top-trader wallets (by PnL and volume, SOL, BTC and ETH) and sorts their open positions by distance to liquidation; one click watches any of them.
 - Loads a wallet's open Jupiter Perps positions from the public API and refreshes them every 30 seconds.
 - Shows the liquidation price Jupiter reports, the distance from the current price, and PnL.
 - Estimates the chance of touching liquidation in 1 hour, 24 hours and 7 days from the last 24 hours of realised volatility.
@@ -45,12 +47,17 @@ is easier to judge, and keeps watching in a tab.
 
 ## Status
 
-Version 0.2.0. What is true today ([full results](docs/RESULTS.md)):
+Version 0.3.0. What is true today ([full results](docs/RESULTS.md)):
 
-- `npm test` reports **11 passed, 0 failed**.
-- The Jupiter Perps `market-stats`, `pool-info` and `positions` endpoints answer from the browser (CORS open).
-- The wallet import is tested against the sample in Jupiter's API specification. It has not yet
-  been checked against a live wallet with open positions; the test wallet had none.
+- `npm test` reports **15 passed, 0 failed**.
+- The Jupiter Perps `market-stats`, `pool-info`, `positions` and `top-traders` endpoints answer from the browser (CORS open).
+- The wallet import now reads the live response format, checked on 5 December 2026 against real
+  open positions. Version 0.2.0 parsed only the older documented sample and showed live
+  positions as "none open"; that is fixed.
+- A scan on 5 December 2026 read **220** top-trader wallets: 27 held **37** open positions, and
+  **12** of those were within 5% of their liquidation price ([scan output](docs/scan-2026-12-05.json)).
+
+![Top-trader positions nearest to liquidation, 5 December 2026](docs/assets/board.png)
 
 ## Quick start (Windows)
 
@@ -76,13 +83,23 @@ npm test
    maintenance margin.
 3. Press **Enable browser alerts** and keep the tab open.
 
+4. Or press **Scan top-trader wallets** to see which of this week's most active Jupiter Perps
+   traders are closest to liquidation, and **Watch** any of them.
+
 Add `?demo` to the address to see sample positions without entering anything.
+
+The same scan runs from the command line and prints a summary:
+
+```powershell
+node scripts/scan.js --json scan.json
+```
 
 ## How it works
 
 ```mermaid
 flowchart LR
   W["Wallet address"] -->|"GET /v1/positions"| J["Jupiter Perps API"]
+  B["Top-trader scan"] -->|"GET /v1/top-traders,<br/>then /v1/positions per wallet"| J
   J --> L["liqwatch (browser)"]
   C["CoinGecko 24h prices"] -->|"realised volatility"| L
   L --> T["Liquidation price, distance,<br/>touch probability, alerts"]
@@ -97,7 +114,8 @@ your browser's `localStorage`. Formulas and assumptions: [docs/METHOD.md](docs/M
 npm test
 ```
 
-Results on 2 December 2026: 11 passed, 0 failed.
+Results on 5 December 2026: 15 passed, 0 failed. They include a fixture copied from a live
+Jupiter Perps response.
 
 ## Project structure
 
@@ -105,8 +123,10 @@ Results on 2 December 2026: 11 passed, 0 failed.
 docs/index.html, app.js, lib.js, style.css   the page and its maths
 docs/METHOD.md, RESULTS.md, ROADMAP.md        method, results, roadmap
 docs/assets/                                  banners, screenshot, social preview
-tests/lib.test.js                             unit tests
+tests/lib.test.js, tests/fixtures/            unit tests and a live API fixture
 scripts/serve.js                              local static server
+scripts/scan.js                               command-line top-trader scan
+docs/scan-2026-12-05.json                     scan output used in this README
 ```
 
 ## Documentation
@@ -116,7 +136,7 @@ scripts/serve.js                              local static server
 
 ## Roadmap
 
-- Check the wallet import against a live wallet with open positions.
+- Keep a history of scans to show how often top traders get close to liquidation.
 - Show Jupiter's take-profit and stop-loss requests next to each position.
 - Cross-margin and partial-liquidation modelling for hand-entered positions.
 
