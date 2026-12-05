@@ -26,3 +26,4 @@ th{color:var(--mut);font-weight:400;font-size:13px}
 .banner{border-left:4px solid var(--acc);background:#EEF2F6;padding:8px 12px;margin:0 0 16px;font-size:14px}
 code{font-family:"IBM Plex Mono",monospace;font-size:13px}
 footer{color:var(--mut);font-size:13px}
+td.mono{font-family:"IBM Plex Mono",monospace;font-size:13px}button:disabled{opacity:.5;cursor:wait}

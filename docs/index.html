@@ -54,6 +54,14 @@
   </section>
 
   <section>
+    <h2>Nearest to liquidation among this week's top traders</h2>
+    <p class="note">Reads this week's Jupiter Perps top-traders lists (by PnL and by volume, for SOL, BTC and ETH), then the open positions of each of those public wallets, and sorts them by distance to the liquidation price Jupiter reports. It shows where large, active traders would be forced out.</p>
+    <div class="row"><div><button type="button" id="scan">Scan top-trader wallets</button></div></div>
+    <p class="note" id="bmsg"></p>
+    <div class="wrap"><table id="bd"><thead><tr><th>Wallet</th><th>Position</th><th>Size (USD)</th><th>Leverage</th><th>Price</th><th>Liq. price</th><th>Distance</th><th></th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section>
     <h2>Add a position by hand</h2>
     <form id="f" class="grid">
       <div><label for="mkt">Market</label><select id="mkt"></select></div>

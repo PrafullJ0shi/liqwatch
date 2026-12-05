@@ -144,6 +144,48 @@
     });
   }
 
+
+  // ---- Top-trader board ------------------------------------------------------------------
+  async function pool(items, n, fn) {
+    const out = []; let i = 0;
+    await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) { const k = i++; out[k] = await fn(items[k]); } }));
+    return out;
+  }
+  async function scanBoard() {
+    const btn = $("scan"); btn.disabled = true; $("bmsg").textContent = "Reading top-traders lists...";
+    try {
+      const lists = await Promise.all(Object.keys(MARKETS).map((k) =>
+        getJSON(PERPS + "/top-traders?marketMint=" + MARKETS[k].mint + "&year=" + new Date().getUTCFullYear() + "&week=current").catch(() => null)));
+      const owners = LiqWatch.topTraderOwners(lists.filter(Boolean));
+      let done = 0;
+      const wp = await pool(owners, 4, async (owner) => {
+        try { const j = await getJSON(PERPS + "/positions?walletAddress=" + owner); return { owner, dataList: j.dataList || [] }; }
+        catch (e) { return { owner, dataList: [], failed: true }; }
+        finally { done++; $("bmsg").textContent = "Read " + done + " of " + owners.length + " wallets..."; }
+      });
+      const rows = LiqWatch.boardRows(wp, prices);
+      const failed = wp.filter((w) => w.failed).length;
+      const withPos = wp.filter((w) => (w.dataList || []).length).length;
+      $("bmsg").textContent = "Scanned " + owners.length + " wallets at " + new Date().toLocaleTimeString() + ": " + withPos + " have open positions, " + rows.length + " positions in total" + (failed ? ", " + failed + " wallets could not be read" : "") + ".";
+      const tb = document.querySelector("#bd tbody"); tb.innerHTML = "";
+      rows.slice(0, 40).forEach((r) => {
+        const tr = document.createElement("tr");
+        const cell = (t, c) => { const td = document.createElement("td"); td.textContent = t; if (c) td.className = c; tr.appendChild(td); return td; };
+        cell(r.owner.slice(0, 4) + "..." + r.owner.slice(-4), "mono");
+        cell((r.pos.side === "long" ? "Long " : "Short ") + r.pos.mkt + " @ " + px(r.pos.entry));
+        cell(fmt(r.pos.sizeUsd, 0)); cell(isFinite(r.pos.leverage) ? fmt(r.pos.leverage, 1) + "x" : "-");
+        cell(px(r.price)); cell(px(r.pos.venueLiq));
+        const st = status(r.distance);
+        cell(r.distance <= 0 ? "past liq. price" : pct(r.distance), st === "danger" || st === "liquidated" ? "danger" : st === "watch" ? "hi" : "");
+        const td = document.createElement("td"); const b = document.createElement("button"); b.className = "ghost"; b.textContent = "Watch";
+        b.onclick = () => { wallet = r.owner; $("wallet").value = wallet; store("liqwatch.wallet", wallet); loadWallet(wallet); window.scrollTo(0, 0); };
+        td.appendChild(b); tr.appendChild(td); tb.appendChild(tr);
+      });
+    } catch (e) { $("bmsg").textContent = "Could not complete the scan: " + e.message; }
+    btn.disabled = false;
+  }
+  $("scan").addEventListener("click", scanBoard);
+
   $("f").addEventListener("submit", (e) => {
     e.preventDefault();
     const entry = parseFloat($("entry").value), size = parseFloat($("size").value);
