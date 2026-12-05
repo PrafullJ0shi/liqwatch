@@ -18,4 +18,4 @@ const server = http.createServer((req, res) => {
     res.end(data);
   });
 });
-server.listen(port, "127.0.0.1", () => process.stdout.write("saidonce on http://localhost:" + port + "\n"));
+server.listen(port, "127.0.0.1", () => process.stdout.write("liqwatch on http://localhost:" + port + "\n"));
