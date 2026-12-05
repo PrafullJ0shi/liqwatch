@@ -50,7 +50,7 @@
     },
     {
       "title": "Honest limits",
-      "body": "Only Jupiter Perps positions load by address. The wallet import is tested against the documented response, not yet a live open position. The touch chance is a model, not a forecast. Built with AI-assisted coding.",
+      "body": "Only Jupiter Perps positions load by address. The board is a snapshot of one week's top-trader lists. The touch chance is a model, not a forecast. Built with AI-assisted coding.",
       "seconds": 12
     }
   ]
