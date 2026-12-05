@@ -1,0 +1,68 @@
+{
+  "scannedAt": "2026-12-05T13:59:14.357Z",
+  "prices": {
+    "SOL": 55.30430473,
+    "BTC": 42413.26213034,
+    "ETH": 1300.58588174
+  },
+  "wallets": 220,
+  "walletsFailed": 0,
+  "walletsWithPositions": 27,
+  "positionsReturned": 37,
+  "positionsMapped": 37,
+  "within5pct": 12,
+  "within10pct": 20,
+  "within20pct": 28,
+  "nearest": [
+    {
+      "wallet": "CZV6...xmn8",
+      "market": "BTC",
+      "side": "short",
+      "sizeUsd": 94764,
+      "leverage": 33.88,
+      "liq": 42659.34,
+      "price": 42413.26213034,
+      "distancePct": 0.58
+    },
+    {
+      "wallet": "4gPm...BuCt",
+      "market": "SOL",
+      "side": "short",
+      "sizeUsd": 641402,
+      "leverage": 52.75,
+      "liq": 55.69,
+      "price": 55.30430473,
+      "distancePct": 0.7
+    },
+    {
+      "wallet": "9ocH...a4dW",
+      "market": "SOL",
+      "side": "long",
+      "sizeUsd": 30073,
+      "leverage": 60.43,
+      "liq": 53.84,
+      "price": 55.30430473,
+      "distancePct": 2.65
+    },
+    {
+      "wallet": "CHq7...SnVv",
+      "market": "SOL",
+      "side": "short",
+      "sizeUsd": 115983,
+      "leverage": 13.95,
+      "liq": 56.84,
+      "price": 55.30430473,
+      "distancePct": 2.78
+    },
+    {
+      "wallet": "EtMN...894E",
+      "market": "ETH",
+      "side": "short",
+      "sizeUsd": 129610,
+      "leverage": 17.49,
+      "liq": 1346.28,
+      "price": 1300.58588174,
+      "distancePct": 3.51
+    }
+  ]
+}
